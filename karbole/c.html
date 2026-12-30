@@ -1,5 +1,5 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex"><title>Old Kårböle</title>
-<link rel="stylesheet" href="../lib/leaflet.css"><link rel="stylesheet" href="../app.css?v=5"><script src="../lib/leaflet.js"></script><script src="region.js?v=5"></script><script src="remains.js?v=5"></script><script src="kuvaus.js?v=5"></script><script src="coverage.js?v=5"></script>
+<link rel="stylesheet" href="../lib/leaflet.css"><link rel="stylesheet" href="../app.css?v=6"><script src="../lib/leaflet.js"></script><script src="region.js?v=6"></script><script src="remains.js?v=6"></script><script src="kuvaus.js?v=6"></script><script src="coverage.js?v=6"></script>
 <style>@font-face{font-family:Ovp;font-weight:400;src:url(../fonts/overpass-latin-400-normal.woff2)}
 @font-face{font-family:Ovp;font-weight:700;src:url(../fonts/overpass-latin-700-normal.woff2)}
 body{--f:Ovp;--on:#2d6a45}
@@ -12,7 +12,7 @@ body{--f:Ovp;--on:#2d6a45}
 <div class="tools"><button data-gps data-i="gps" aria-label="Where am I?" aria-pressed="false"></button><button data-layers data-i="layers" aria-label="Map layers"></button><button data-remains data-i="house" aria-label="Show remains" aria-pressed="false"></button><button class="zoom" data-zoom="1" data-i="plus" aria-label="Zoom in"></button><button class="zoom" data-zoom="-1" data-i="minus" aria-label="Zoom out"></button></div>
 <div id="size"><button data-m="lens">Lens</button><button data-m="full">Whole map</button><button data-m="off">Today</button></div>
 <div id="bar"><button id="pv" data-i="prev" aria-label="Older map"></button><div id="nm" aria-live="polite"><strong></strong><small></small></div><button id="nx" data-i="next" aria-label="Newer map"></button></div>
-<script src="../app.js?v=5"></script><script>
+<script src="../app.js?v=6"></script><script>
 shell();let n=era0();function pick(i){n=(i+ERAS.length)%ERAS.length;const e=ERAS[n];S.a=e.k;$('nm').firstChild.textContent=e.y;$('nm').lastChild.textContent=e.d;if(NOTE[e.k])say(NOTE[e.k]);render();checkCover(e.k)}
 function mode(m){S.mode=m==='lens'?'lens':'full';S.g=m==='off'?0:1;for(const b of $('size').children)b.setAttribute('aria-pressed',b.dataset.m===m);render()}
 document.addEventListener('render',()=>{const r=$('ring'),o=lensAt(),d=lensR()*2;r.hidden=S.mode!=='lens';r.style.cssText=`left:${o.x}px;top:${o.y}px;width:${d+6}px;height:${d+6}px`});

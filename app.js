@@ -1,10 +1,9 @@
 // Shared map engine. The page files (a.html, b.html, c.html) only decide how it looks and is controlled.
-const $=i=>document.getElementById(i),V='5';
-const KG=`King’s Map 1776–1805: Krigsarkivet, Stockholm, scan T. Meriluoto`;
+const $=i=>document.getElementById(i),V='6';
 const REG=window.REGION||{bounds:[[60.13,24.53],[60.27,24.875]],at:[60.2185,24.803,15],era:'senate',aerial:['a2024','Aerial 2024'],
- eras:[['parish','1750','Parish map',13],['kings','1776–1805','King’s Map',13,'1776–'],['senate','1870–1907','Senate Atlas',14,'1870–'],['a1950','1950','Aerial photo',14],['m1958','1958','City map',14],['a1969','1969','Aerial photo',14],['a1976','1976','Aerial photo',14],['m1976','1976','City map',14,'Map 76']],
- note:{parish:'Drawn by hand: places are often about 100 m off, sometimes 300 to 600 m.',kings:'Drawn by hand: places are often about 200 m off, sometimes 300 to 500 m.'},
- src:`Parish map 1750: F. J. Fonseen, National Archives of Finland / University of Jyväskylä, non-commercial use. ${KG}. City maps and aerial photos: Cities of Espoo and Helsinki.`};
+ eras:[['parish','1750','Parish map',13],['kings','1780–82','King’s Map',14,'1780–'],['senate','1870–1907','Senate Atlas',14,'1870–'],['a1950','1950','Aerial photo',14],['m1958','1958','City map',14],['a1969','1969','Aerial photo',14],['a1976','1976','Aerial photo',14],['m1976','1976','City map',14,'Map 76']],
+ note:{parish:'Drawn by hand: places are often about 100 m off, sometimes 300 to 600 m.',kings:'Drawn by hand: places are often about 130 m off, sometimes 200 to 400 m.'},
+ src:`Parish map 1750: F. J. Fonseen, National Archives of Finland / University of Jyväskylä, non-commercial use. King’s Map 1780–82: original in Krigsarkivet, Stockholm, scan City of Helsinki, colours refreshed and bent here to fit known places. City maps and aerial photos: Cities of Espoo and Helsinki.`};
 const B=L.latLngBounds(REG.bounds),ERAS=REG.eras.map(([k,y,d,z,s])=>({k,y,d,z,s:s||y})),NOTE=REG.note;
 const map=L.map('map',{minZoom:11,maxZoom:18,maxBounds:B.pad(.25),zoomControl:false,zoomSnap:.5,attributionControl:false}).setView(REG.at.slice(0,2),REG.at[2]);
 for(const[n,z]of[['o1',300],['o2',310],['area',420]])map.createPane(n).style.zIndex=z;
@@ -58,7 +57,7 @@ function shell(){for(const n of document.querySelectorAll('[data-i]'))n.insertAd
  <aside id="site" class="sheet" hidden aria-label="About this site"><button class="x" id="siteX" aria-label="Close">${icon('close')}</button><div id="siteBody"></div></aside>
  <aside id="lay" class="sheet" hidden aria-label="Map layers"><button class="x" id="layX" aria-label="Close">${icon('close')}</button><h2>Under the old map</h2><div class="bases"><button data-base="today"><i></i>Map</button><button data-base="${REG.aerial[0]}"><i></i>${REG.aerial[1]}</button><button data-base="lidar"><i></i>Bare ground</button></div>
  <h2>On top</h2><button class="wide" data-remains aria-pressed="false">${icon('house')}<span>Registered remains</span></button><p class="key">${KEY.map(k=>`<span><i style="background:${k[0]}"></i>${k[1]}</span>`).join('')}</p>
- <details><summary>Sources and version</summary><p>Version ${V}. ${REG.src} Senate Atlas: National Archives of Finland, <a href="https://zenodo.org/records/8344160">J. Lampinen 2025</a>, bent here to fit today’s terrain and roads. Remains, descriptions and ground model: Finnish Heritage Agency. Fitting: elevation model by the National Land Survey, roads and water © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>. City, Heritage Agency map data and Senate Atlas <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, adapted. Map library: Leaflet.</p></details></aside>`);
+ <details><summary>Sources and version</summary><p>Version ${V}. ${REG.src} Senate Atlas: National Archives of Finland, <a href="https://zenodo.org/records/8344160">J. Lampinen 2025</a>, bent here to fit today’s terrain and roads. Remains, descriptions and ground model: Finnish Heritage Agency. Fitting: elevation model by the National Land Survey, roads and water © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>. King’s Map, city maps, Heritage Agency map data and Senate Atlas <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, adapted. Map library: Leaflet.</p></details></aside>`);
  $('siteX').onclick=closeSite;$('layX').onclick=()=>$('lay').hidden=true;
  for(const b of document.querySelectorAll('[data-layers]'))b.onclick=()=>{closeSite();$('lay').hidden=!$('lay').hidden;baseThumbs()};
  $('cred').onclick=()=>{closeSite();$('lay').hidden=false;baseThumbs();const d=$('lay').querySelector('details');d.open=true;d.scrollIntoView()};
