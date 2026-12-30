@@ -1,0 +1,67 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Old Espoo: old maps over today</title><meta name="robots" content="noindex">
+<link rel="stylesheet" href="lib/leaflet.css"><script src="lib/leaflet.js"></script><script src="remains.js"></script>
+<style>
+*{box-sizing:border-box}html,body{margin:0;height:100%;font:15px/1.4 "Helvetica Neue",Arial,sans-serif;color:#1c2126}
+body{display:flex;flex-direction:column}#map{flex:1;min-height:0;background:#e9ebe8}
+button{font:inherit;color:inherit;border:1px solid #c5cacf;background:#fff;border-radius:6px;min-height:42px;padding:6px 13px;cursor:pointer}
+button[aria-pressed=true]{background:#1f3d4d;border-color:#1f3d4d;color:#fff}button:focus-visible,input:focus-visible{outline:3px solid #d08a1d;outline-offset:2px}
+#panel{background:#fff;border-top:1px solid #d5d9dc;padding:10px 14px calc(10px + env(safe-area-inset-bottom));z-index:1000}
+.row{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.row+.row{margin-top:9px}.sp{flex:1}
+#years{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}#years button{white-space:nowrap;flex:none}
+#fade{flex:1 1 150px;min-width:120px;height:32px;accent-color:#1f3d4d}.lab{color:#59636b;font-size:13px}
+#msg{position:absolute;z-index:1001;left:50%;top:12px;transform:translateX(-50%);background:#1c2126;color:#fff;padding:9px 14px;border-radius:6px;max-width:min(88vw,430px);display:none}
+#cur{position:absolute;top:0;bottom:0;width:44px;margin-left:-22px;z-index:900;cursor:ew-resize;touch-action:none;display:none}
+#cur:before{content:"";position:absolute;left:20.5px;top:0;bottom:0;width:3px;background:#fff;box-shadow:0 0 3px #0008}
+#cur:after{content:"◂ ▸";position:absolute;top:45%;left:1px;width:42px;height:42px;line-height:42px;text-align:center;border-radius:50%;background:#fff;box-shadow:0 1px 4px #0007;font-size:14px}
+#wrap{position:relative;flex:1;min-height:0;display:flex;overflow:hidden}.leaflet-popup-content{font:14px/1.45 "Helvetica Neue",Arial,sans-serif}.leaflet-popup-content b{font-size:16px}
+.leaflet-control-attribution{font-size:10px}.leaflet-touch .leaflet-bar a{width:40px;height:40px;line-height:40px}
+.key i{display:inline-block;width:11px;height:11px;border-radius:50%;margin:0 4px 0 10px;border:1.5px solid #fff;box-shadow:0 0 0 1px #777}
+</style></head><body>
+<div id="wrap"><div id="map"></div><div id="cur" role="slider" aria-label="Curtain between old and new" tabindex="0"></div><div id="msg" role="status"></div></div>
+<div id="panel">
+ <div class="row" id="years" aria-label="Old layer"></div>
+ <div class="row"><button id="mF" aria-pressed="true">Fade</button><button id="mC" aria-pressed="false">Curtain</button>
+  <span class="lab" id="l1">Today</span><input id="fade" type="range" min="0" max="100" value="75" aria-label="Strength of old layer"><span class="lab" id="l2">Old</span></div>
+ <div class="row"><button id="bM" aria-pressed="true">Map today</button><button id="bA" aria-pressed="false">Aerial 2024</button><button id="bL" aria-pressed="false">Ground (LiDAR)</button><button id="rem" aria-pressed="false">Remains</button><button id="gps" aria-pressed="false">Where am I?</button>
+  <span class="lab key" id="key" hidden><i style="background:#a3341f"></i>dwelling<i style="background:#33475b"></i>fortification<i style="background:#c98a1b"></i>prehistoric<i style="background:#6d7f5c"></i>other</span></div>
+</div>
+<script>
+const B=L.latLngBounds([60.168,24.685],[60.236,24.875]), $=i=>document.getElementById(i);
+const map=L.map('map',{minZoom:12,maxZoom:18,maxBounds:B.pad(.35),zoomControl:false,zoomSnap:.5}).setView([60.2185,24.803],15);
+L.control.zoom({position:'topright'}).addTo(map);L.control.scale({imperial:false,position:'topright'}).addTo(map);
+map.attributionControl.setPrefix('Leaflet').addAttribution('Maps and aerials: Cities of Espoo and Helsinki · Senate Atlas: National Archives of Finland, <a href="https://zenodo.org/records/8344160">J. Lampinen 2025</a> · Remains and LiDAR: Finnish Heritage Agency (all <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, adapted)');
+for(const[n,z]of[['old',300],['area',420]]){map.createPane(n).style.zIndex=z}
+const T=(k,p,z=14)=>L.tileLayer('tiles/'+k+'/'+z+'/{x}/{y}.webp',{pane:p,minNativeZoom:z,maxNativeZoom:z,maxZoom:18,bounds:B.pad(.2),errorTileUrl:'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw=='});
+const base={today:T('today','tilePane'),a2024:T('a2024','tilePane'),lidar:T('lidar','tilePane',15)};base.today.addTo(map);
+const eras=[['senate','1870–1907'],['a1950','1950 aerial'],['m1958','1958 map'],['a1969','1969 aerial'],['a1976','1976 aerial'],['m1976','1976 map']],old={};
+let cur=null,mode='F',cx=.5;const op=map.getPane('old');
+for(const[k,n]of eras){old[k]=T(k,'old');const b=document.createElement('button');b.textContent=n;b.dataset.k=k;b.onclick=()=>pick(k);$('years').append(b)}
+function pick(k){if(cur)map.removeLayer(old[cur]);cur=k;old[k].addTo(map);for(const b of $('years').children)b.setAttribute('aria-pressed',b.dataset.k===k);$('l2').textContent=eras.find(e=>e[0]===k)[1]}
+function clip(){const s=map.getSize();if(mode==='F'){op.style.mixBlendMode=map.hasLayer(base.lidar)?'multiply':'';op.style.clipPath='none';op.style.opacity=$('fade').value/100;$('cur').style.display='none';return}
+ op.style.mixBlendMode='';op.style.opacity=1;const a=map.containerPointToLayerPoint([-400,-400]),b=map.containerPointToLayerPoint([s.x*cx,s.y+400]);
+ op.style.clipPath=`polygon(${a.x}px ${a.y}px,${b.x}px ${a.y}px,${b.x}px ${b.y}px,${a.x}px ${b.y}px)`;$('cur').style.display='block';$('cur').style.left=cx*100+'%'}
+function setMode(m){mode=m;$('mF').setAttribute('aria-pressed',m==='F');$('mC').setAttribute('aria-pressed',m==='C');const c=m==='C';$('fade').style.visibility=c?'hidden':'';$('l1').style.visibility=c?'hidden':'';$('l2').style.visibility=c?'hidden':'';clip()}
+$('mF').onclick=()=>setMode('F');$('mC').onclick=()=>setMode('C');$('fade').oninput=clip;map.on('move zoom zoomend moveend resize viewreset',clip);
+const mv=x=>{const r=$('wrap').getBoundingClientRect();cx=Math.min(.98,Math.max(.02,(x-r.left)/r.width));clip()};
+$('cur').onpointerdown=e=>{$('cur').setPointerCapture(e.pointerId);e.preventDefault()};$('cur').onpointermove=e=>{if($('cur').hasPointerCapture(e.pointerId))mv(e.clientX)};
+$('cur').onkeydown=e=>{const d={ArrowLeft:-.03,ArrowRight:.03}[e.key];if(d){cx=Math.min(.98,Math.max(.02,cx+d));clip();e.preventDefault()}};
+function setBase(k){for(const n in base)n===k?base[n].addTo(map):map.removeLayer(base[n]);$('bM').setAttribute('aria-pressed',k==='today');$('bA').setAttribute('aria-pressed',k==='a2024');$('bL').setAttribute('aria-pressed',k==='lidar');const li=k==='lidar';map.getPane('tilePane').style.filter=li?'brightness(1.45) contrast(1.35)':'';op.style.mixBlendMode=li?'multiply':'';clip()}
+$('bL').onclick=()=>setBase('lidar');
+$('bM').onclick=()=>setBase('today');$('bA').onclick=()=>setBase('a2024');
+const EN={'puolustusvarustukset':'Fortification','asuinpaikat':'Dwelling site','raaka-aineen hankintapaikat':'Quarry or raw material site','kulkuväylät':'Old road or route','työ- ja valmistuspaikat':'Work site','kivirakenteet':'Stone structure','hautapaikat':'Burial site','alusten hylyt':'Shipwreck','taide, muistomerkit':'Art or memorial','kultti- ja tarinapaikat':'Cult or legend site','teollisuuskohteet':'Industrial site','historiallinen':'historical period','kivikautinen':'Stone Age','pronssikautinen':'Bronze Age','rautakautinen':'Iron Age','varhaismetallikautinen':'Early Metal Age','keskiaikainen':'medieval','ajoittamaton':'undated','moderni':'modern'};
+const tr=s=>EN[s]||s.split(', ').map(w=>EN[w]||w).join(', '),esc=s=>s.replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
+const col=p=>/kautinen/.test(p.d)?'#c98a1b':/puolustus/.test(p.t)?'#33475b':/asuin/.test(p.t)?'#a3341f':'#6d7f5c';
+const G=L.layerGroup();for(const a of REMAINS.areas)L.geoJSON(a.g,{pane:'area',interactive:false,style:{color:'#a3341f',weight:1.5,fillOpacity:.12}}).addTo(G);
+for(const p of REMAINS.points){const k=p.k==='building'?'Protected building':p.t?tr(p.t):'Heritage site';
+ L.circleMarker([p.y,p.x],{radius:7,color:'#fff',weight:2,fillColor:col(p),fillOpacity:1}).bindPopup(`<b>${esc(p.n)}</b><br>${esc(k)}${p.a&&p.a!=='ei määritelty'?' ('+esc(p.a)+')':''}${p.d?'<br>'+esc(tr(p.d)):''}${/^https?:/.test(p.u)?`<br><a href="${esc(p.u)}" target="_blank" rel="noopener">Heritage register entry (Finnish)</a>`:''}`).addTo(G)}
+$('rem').onclick=()=>{const on=!map.hasLayer(G);on?G.addTo(map):map.removeLayer(G);$('rem').setAttribute('aria-pressed',on);$('key').hidden=!on;map.invalidateSize()};
+let mt;const say=t=>{$('msg').textContent=t;$('msg').style.display='block';clearTimeout(mt);mt=setTimeout(()=>$('msg').style.display='none',6000)};
+let dot,ring,on=false,first;$('gps').onclick=()=>{on=!on;$('gps').setAttribute('aria-pressed',on);if(on){first=true;say('Looking for your position…');map.locate({watch:true,enableHighAccuracy:true,maximumAge:3000})}else{map.stopLocate();dot&&dot.remove();ring&&ring.remove();dot=ring=null}};
+map.on('locationfound',e=>{if(!on)return;if(!dot){ring=L.circle(e.latlng,{radius:e.accuracy,color:'#1467b3',weight:1,fillOpacity:.1,interactive:false}).addTo(map);dot=L.circleMarker(e.latlng,{radius:8,color:'#fff',weight:3,fillColor:'#1467b3',fillOpacity:1}).addTo(map)}
+ dot.setLatLng(e.latlng);ring.setLatLng(e.latlng).setRadius(e.accuracy);if(first){first=false;if(B.contains(e.latlng)){map.setView(e.latlng,16.5);say('You are here, within about '+Math.round(e.accuracy)+' m.')}else say('You are '+(map.distance(e.latlng,B.getCenter())/1000).toFixed(1)+' km from the middle of this demo area, so your dot is off the map.')}});
+map.on('locationerror',e=>{if(on){$('gps').click()}say('No position available here. Location needs a web address (https) and your permission.')});
+// optional start state, e.g. index.html#era=m1958&mode=C&remains=1&at=60.2185,24.813,15
+const q=new URLSearchParams(location.hash.slice(1));pick(old[q.get('era')]?q.get('era'):'senate');if(q.get('mode')==='C')setMode('C');if(base[q.get('base')])setBase(q.get('base'));if(q.get('remains'))$('rem').click();
+if(q.get('at')){const a=q.get('at').split(',').map(Number);if(a.length===3&&a.every(isFinite))map.setView([a[0],a[1]],a[2])}clip();
+</script></body></html>
