@@ -1,6 +1,6 @@
 // Vanha Uusimaa: one map for the whole province. Most layers are loaded live from their owners' open map services;
 // only the maps we have fitted ourselves are bundled as tiles.
-const $=i=>document.getElementById(i),V='9',RM=20037508.342789244;
+const $=i=>document.getElementById(i),V='10',RM=20037508.342789244;
 const REG={src:SRC.uusimaa,title:{fi:'Vanha Uusimaa',sv:'Gamla Nyland',en:'Old Uusimaa'},note:{parish:'n_parish',kings:'n_king2',p1749:'n_p1749'}};
 const URLS={pai:'https://paituli.csc.fi/geoserver/paituli/wms',hel:'https://kartta.hel.fi/ws/geoserver/avoindata/wms',esp:'https://kartat.espoo.fi/teklaogcweb/wms.ashx',van:'https://gis.vantaa.fi/geoserver/wms',mus:'https://geoserver.museovirasto.fi/geoserver/wms'};
 const PRE={pai:'paituli:',hel:'avoindata:',van:'historia:',esp:'',mus:'lidar:'};
@@ -68,7 +68,7 @@ function clean(x,W,o){const d=x.getImageData(0,0,W,W),p=d.data,B=8,n=W/B;
  if(o.g)for(let q=0;q<p.length;q+=4){const l=(p[q]+p[q+1]+p[q+2])/3,h=(v,m)=>Math.pow(Math.min(1,Math.max(0,((v-l)*1.22+l-22)/200)),.92)*m;p[q]=h(p[q],255);p[q+1]=h(p[q+1],253);p[q+2]=h(p[q+2],246)}
  x.putImageData(d,0,0)}
 const NIX='data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==';
-const Tiles=L.TileLayer.extend({createTile(c,done){const f=2**(15-c.z);if(!hasBox(this.options.ck,c.x*f,c.y*f,(c.x+1)*f,(c.y+1)*f)){const i=document.createElement('img');i.alt='';setTimeout(()=>done(null,i),0);return i}return L.TileLayer.prototype.createTile.call(this,c,done)}});
+const Tiles=L.TileLayer.extend({createTile(c,done){const f=2**(15-c.z);if(!hasBox(this.options.ck,c.x*f,c.y*f,(c.x+1)*f,(c.y+1)*f)){const i=document.createElement('img');i.alt='';i.src=NIX;setTimeout(()=>done(null,i),0);return i}return L.TileLayer.prototype.createTile.call(this,c,done)}});
 function make(s,p){if(URLS[s[0]])return[new Live(s,p)];const z=s[2].z,o={pane:p,ck:key(s),errorTileUrl:NIX};return[new Tiles(`${s[0]}/${s[1]}/11/{x}/{y}.webp?v=${V}`,{...o,minZoom:8,maxZoom:12,minNativeZoom:11,maxNativeZoom:11}),new Tiles(`${s[0]}/${s[1]}/${z}/{x}/{y}.webp?v=${V}`,{...o,minZoom:13,maxZoom:18,minNativeZoom:z,maxNativeZoom:z})]}
 const group=(src,p)=>{const g=L.layerGroup();src.forEach((s,i)=>make(s,p).forEach(l=>{l.setZIndex(i+1);g.addLayer(l)}));return g};
 const S={a:null,b:null,t:0,g:1,base:'today'},lay={o1:null,o2:null},cache={};
@@ -109,7 +109,7 @@ const AREA=L.latLngBounds([59.75,22.8],[60.95,26.7]);
 map.on('locationfound',e=>{if(!gps)return;if(!dot){ring=L.circle(e.latlng,{radius:e.accuracy,color:'#1467b3',weight:1,fillOpacity:.1,interactive:false,pane:'dots'}).addTo(map);dot=L.circleMarker(e.latlng,{radius:9,color:'#fff',weight:3,fillColor:'#1467b3',fillOpacity:1,interactive:false,pane:'dots'}).addTo(map)}
  dot.setLatLng(e.latlng);ring.setLatLng(e.latlng).setRadius(e.accuracy);if(first){first=false;if(AREA.contains(e.latlng)){map.setView(e.latlng,16);say(t('here',Math.round(e.accuracy)))}else say(t('far',Math.round(map.distance(e.latlng,AREA.getCenter())/1000).toLocaleString(LANG)))}});
 map.on('locationerror',()=>{if(gps)setGps(false);say(t('noloc'))});
-const I={info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.5v.2"/>',layers:'<path d="M12 3 2.5 8.2 12 13.4l9.5-5.2zM2.5 12.4 12 17.6l9.5-5.2M2.5 16.4 12 21.6l9.5-5.2"/>',gps:'<circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/>',plus:'<path d="M12 5v14M5 12h14"/>',minus:'<path d="M5 12h14"/>',house:'<path d="M4 11.5 12 5l8 6.5M6.5 10v9h11v-9M10.5 19v-5h3v5"/>',close:'<path d="m6 6 12 12M18 6 6 18"/>',prev:'<path d="m15 5-7 7 7 7"/>',next:'<path d="m9 5 7 7-7 7"/>'};
+const I={search:'<circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/>',info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.5v.2"/>',layers:'<path d="M12 3 2.5 8.2 12 13.4l9.5-5.2zM2.5 12.4 12 17.6l9.5-5.2M2.5 16.4 12 21.6l9.5-5.2"/>',gps:'<circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/>',plus:'<path d="M12 5v14M5 12h14"/>',minus:'<path d="M5 12h14"/>',house:'<path d="M4 11.5 12 5l8 6.5M6.5 10v9h11v-9M10.5 19v-5h3v5"/>',close:'<path d="m6 6 12 12M18 6 6 18"/>',prev:'<path d="m15 5-7 7 7 7"/>',next:'<path d="m9 5 7 7-7 7"/>'};
 const icon=n=>`<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${I[n]}</svg>`;
 function shell(){for(const n of document.querySelectorAll('[data-i]'))n.insertAdjacentHTML('afterbegin',icon(n.dataset.i));
  document.body.insertAdjacentHTML('beforeend',`<button id="cred" data-ta="sources">${icon('info')}</button><div id="langs" role="group" data-ta="language">${LANGS.map(l=>`<button data-lang="${l}" lang="${l}" aria-label="${{fi:'Suomeksi',sv:'På svenska',en:'In English'}[l]}">${l.toUpperCase()}</button>`).join('')}</div><div id="msg" role="status" hidden></div><div id="nomap" role="status" hidden></div>
