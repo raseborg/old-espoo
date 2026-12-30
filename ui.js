@@ -19,7 +19,7 @@ let roll=0;wh.addEventListener('wheel',e=>{if(Math.abs(e.deltaX)>Math.abs(e.delt
 wh.onkeydown=e=>{const d={ArrowLeft:-1,ArrowRight:1,PageDown:-3,PageUp:3}[e.key];if(d){spin(Math.round(pos())+d);e.preventDefault()}};
 function go(i){show(i);build.s='';build()}
 mapsPick=go;$('nm').onclick=()=>$('maps').hidden?openMaps(n):closeSite();
-$('g').oninput=()=>{S.g=$('g').value/100;render()};
+$('g').oninput=()=>{const v=$('g').value;S.g=v/100;$('g').style.setProperty('--p',v+'%');render()};
 map.on('moveend',()=>{build();info()});document.addEventListener('lang',()=>{build();info()});addEventListener('resize',()=>put_(W.indexOf(n)));
 // place search: names are in the page; addresses are asked from OpenStreetMap only when you choose to
 let PL,pin,ask=0;const fold=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
