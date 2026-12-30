@@ -18,8 +18,9 @@ button[aria-pressed=true]{background:#1f3d4d;border-color:#1f3d4d;color:#fff}but
 #wrap{position:relative;flex:1;min-height:0;display:flex;overflow:hidden}.leaflet-popup-content{font:14px/1.45 "Helvetica Neue",Arial,sans-serif}.leaflet-popup-content b{font-size:16px}
 .leaflet-control-attribution{font-size:10px}.leaflet-touch .leaflet-bar a{width:40px;height:40px;line-height:40px}
 .key i{display:inline-block;width:11px;height:11px;border-radius:50%;margin:0 4px 0 10px;border:1.5px solid #fff;box-shadow:0 0 0 1px #777}
+.leaflet-control-attribution:not(.open){display:none}#cred{position:absolute;z-index:1000;left:8px;top:8px;width:40px;height:40px;min-height:0;padding:0;border-radius:50%;font:italic 700 18px Georgia,serif}
 </style></head><body>
-<div id="wrap"><div id="map"></div><div id="cur" role="slider" aria-label="Curtain between old and new" tabindex="0"></div><div id="msg" role="status"></div><div id="nomap" role="status"></div></div>
+<div id="wrap"><div id="map"></div><div id="cur" role="slider" aria-label="Curtain between old and new" tabindex="0"></div><button id="cred" aria-label="Sources and credits" aria-expanded="false">i</button><div id="msg" role="status"></div><div id="nomap" role="status"></div></div>
 <div id="panel">
  <div class="row" id="years" aria-label="Old layer"></div>
  <div class="row"><button id="mF" aria-pressed="true">Fade</button><button id="mC" aria-pressed="false">Curtain</button>
@@ -69,4 +70,5 @@ function check(){const n=$('nomap');if(covered(cur)){n.style.display='none';retu
 map.on('moveend',check);const pick0=pick;pick=k=>{pick0(k);check()};for(const b of $('years').children)b.onclick=()=>pick(b.dataset.k);
 pick(old[q.get('era')]?q.get('era'):'senate');if(q.get('mode')==='C')setMode('C');if(base[q.get('base')])setBase(q.get('base'));if(q.get('remains'))$('rem').click();
 if(q.get('at')){const a=q.get('at').split(',').map(Number);if(a.length===3&&a.every(isFinite))map.setView([a[0],a[1]],a[2])}clip();
+$('cred').onclick=()=>$('cred').setAttribute('aria-expanded',map.attributionControl.getContainer().classList.toggle('open'));
 </script></body></html>
