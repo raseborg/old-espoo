@@ -1,5 +1,5 @@
 <!doctype html><html lang="fi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex"><title>Vanha Kaarela</title>
-<link rel="stylesheet" href="../lib/leaflet.css"><link rel="stylesheet" href="../app.css?v=7"><script src="../lib/leaflet.js"></script><script src="../lang.js?v=7"></script><script src="region.js?v=7"></script><script src="remains.js?v=7"></script><script src="kuvaus.js?v=7"></script><script src="coverage.js?v=7"></script>
+<link rel="stylesheet" href="../lib/leaflet.css"><link rel="stylesheet" href="../app.css?v=8"><script src="../lib/leaflet.js"></script><script src="../lang.js?v=8"></script><script src="../stories.js?v=8"></script><script src="region.js?v=8"></script><script src="remains.js?v=8"></script><script src="kuvaus.js?v=8"></script><script src="coverage.js?v=8"></script>
 <style>@font-face{font-family:Atk;font-weight:400;src:url(../fonts/atkinson-hyperlegible-next-latin-400-normal.woff2)}
 @font-face{font-family:Atk;font-weight:700;src:url(../fonts/atkinson-hyperlegible-next-latin-700-normal.woff2)}
 body{--f:Atk;--on:#1f5c7a}
@@ -12,7 +12,7 @@ body{--f:Atk;--on:#1f5c7a}
 </style></head><body><div id="map"></div><div id="cut" role="slider" tabindex="0" data-ta="cutline" aria-valuemin="0" aria-valuemax="100"><em id="cl"></em><em id="cr" data-t="today"></em><u>◂▸</u></div>
 <div class="tools"><button data-gps data-i="gps" data-ta="where" aria-pressed="false"></button><button data-layers data-i="layers" data-ta="layers"></button><button data-remains data-i="house" data-ta="showRem" aria-pressed="false"></button><button class="zoom" data-zoom="1" data-i="plus" data-ta="zin"></button><button class="zoom" data-zoom="-1" data-i="minus" data-ta="zout"></button></div>
 <div id="strip"><div id="cards"></div></div>
-<script src="../app.js?v=7"></script><script>
+<script src="../app.js?v=8"></script><script>
 shell();S.mode='curtain';let cur;for(const e of ERAS){const b=el('button');b.dataset.k=e.k;b.append(el('i'),el('strong','',e.y),el('small','',e.d));b.onclick=()=>pick(e.k);$('cards').append(b)}
 function pick(k,quiet){cur=k;S.a=k;for(const b of $('cards').children){const on=b.dataset.k===k;b.setAttribute('aria-pressed',on);if(on)$('cards').scrollTo({left:b.offsetLeft-$('cards').clientWidth/2+52,behavior:quiet?'auto':'smooth'})}$('cl').textContent=ERAS.find(e=>e.k===k).y;if(note(k))say(note(k));render();checkCover(k)}
 function thumbs(){checkCover(cur);for(const b of $('cards').children){const e=ERAS.find(e=>e.k===b.dataset.k),ok=covered(e.k);b.classList.toggle('off',!ok);b.lastChild.textContent=ok?e.d:t('nothere');if(ok)thumb(b.firstChild,e.k,e.z,104,e.z===13?1100:e.z===15?500:650)}}
