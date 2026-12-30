@@ -1,6 +1,6 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Old Espoo: old maps over today</title><meta name="robots" content="noindex">
-<link rel="stylesheet" href="lib/leaflet.css"><script src="lib/leaflet.js"></script><script src="remains.js"></script>
+<link rel="stylesheet" href="lib/leaflet.css"><script src="lib/leaflet.js"></script><script src="remains.js?v=4"></script><script src="coverage.js?v=4"></script>
 <style>
 *{box-sizing:border-box}html,body{margin:0;height:100%;font:15px/1.4 "Helvetica Neue",Arial,sans-serif;color:#1c2126}
 body{display:flex;flex-direction:column}#map{flex:1;min-height:0;background:#e9ebe8}
@@ -11,6 +11,7 @@ button[aria-pressed=true]{background:#1f3d4d;border-color:#1f3d4d;color:#fff}but
 #years{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}#years button{white-space:nowrap;flex:none}
 #fade{flex:1 1 150px;min-width:120px;height:32px;accent-color:#1f3d4d}.lab{color:#59636b;font-size:13px}
 #msg{position:absolute;z-index:1001;left:50%;top:12px;transform:translateX(-50%);background:#1c2126;color:#fff;padding:9px 14px;border-radius:6px;max-width:min(88vw,430px);display:none}
+#nomap{position:absolute;z-index:1000;left:50%;bottom:64px;transform:translateX(-50%);background:#fff;border:2px solid #a3341f;padding:9px 14px;border-radius:6px;width:max-content;max-width:min(88vw,400px);display:none}
 #cur{position:absolute;top:0;bottom:0;width:44px;margin-left:-22px;z-index:900;cursor:ew-resize;touch-action:none;display:none}
 #cur:before{content:"";position:absolute;left:20.5px;top:0;bottom:0;width:3px;background:#fff;box-shadow:0 0 3px #0008}
 #cur:after{content:"◂ ▸";position:absolute;top:45%;left:1px;width:42px;height:42px;line-height:42px;text-align:center;border-radius:50%;background:#fff;box-shadow:0 1px 4px #0007;font-size:14px}
@@ -18,7 +19,7 @@ button[aria-pressed=true]{background:#1f3d4d;border-color:#1f3d4d;color:#fff}but
 .leaflet-control-attribution{font-size:10px}.leaflet-touch .leaflet-bar a{width:40px;height:40px;line-height:40px}
 .key i{display:inline-block;width:11px;height:11px;border-radius:50%;margin:0 4px 0 10px;border:1.5px solid #fff;box-shadow:0 0 0 1px #777}
 </style></head><body>
-<div id="wrap"><div id="map"></div><div id="cur" role="slider" aria-label="Curtain between old and new" tabindex="0"></div><div id="msg" role="status"></div></div>
+<div id="wrap"><div id="map"></div><div id="cur" role="slider" aria-label="Curtain between old and new" tabindex="0"></div><div id="msg" role="status"></div><div id="nomap" role="status"></div></div>
 <div id="panel">
  <div class="row" id="years" aria-label="Old layer"></div>
  <div class="row"><button id="mF" aria-pressed="true">Fade</button><button id="mC" aria-pressed="false">Curtain</button>
@@ -30,14 +31,14 @@ button[aria-pressed=true]{background:#1f3d4d;border-color:#1f3d4d;color:#fff}but
 const B=L.latLngBounds([60.13,24.53],[60.27,24.875]), $=i=>document.getElementById(i);
 const map=L.map('map',{minZoom:11,maxZoom:18,maxBounds:B.pad(.25),zoomControl:false,zoomSnap:.5}).setView([60.2185,24.803],15);
 L.control.zoom({position:'topright'}).addTo(map);L.control.scale({imperial:false,position:'topright'}).addTo(map);
-map.attributionControl.setPrefix('Leaflet').addAttribution('Maps and aerials: Cities of Espoo and Helsinki · King’s Map 1776–1805: Krigsarkivet, Stockholm, scan T. Meriluoto · Senate Atlas: National Archives of Finland, <a href="https://zenodo.org/records/8344160">J. Lampinen 2025</a> · Remains and LiDAR: Finnish Heritage Agency (modern data and Senate Atlas <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, adapted)');
+map.attributionControl.setPrefix('Version 4 · Leaflet').addAttribution('Maps and aerials: Cities of Espoo and Helsinki · Parish map 1750: F. J. Fonseen, National Archives of Finland / University of Jyväskylä, non-commercial use · King’s Map 1776–1805: Krigsarkivet, Stockholm, scan T. Meriluoto · Senate Atlas: National Archives of Finland, <a href="https://zenodo.org/records/8344160">J. Lampinen 2025</a> · Remains and LiDAR: Finnish Heritage Agency (modern data and Senate Atlas <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, adapted)');
 for(const[n,z]of[['old',300],['area',420]]){map.createPane(n).style.zIndex=z}
-const T=(k,p,z=14)=>L.tileLayer('tiles/'+k+'/'+z+'/{x}/{y}.webp',{pane:p,minNativeZoom:z,maxNativeZoom:z,maxZoom:18,bounds:B.pad(.2),errorTileUrl:'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw=='});
+const T=(k,p,z=14)=>L.tileLayer('tiles/'+k+'/'+z+'/{x}/{y}.webp?v=4',{pane:p,minNativeZoom:z,maxNativeZoom:z,maxZoom:18,bounds:B.pad(.2),errorTileUrl:'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw=='});
 const base={today:T('today','tilePane'),a2024:T('a2024','tilePane'),lidar:T('lidar','tilePane',15)};base.today.addTo(map);
-const eras=[['kings','1776–1805'],['senate','1870–1907'],['a1950','1950 aerial'],['m1958','1958 map'],['a1969','1969 aerial'],['a1976','1976 aerial'],['m1976','1976 map']],old={};
+const eras=[['parish','1750'],['kings','1776–1805'],['senate','1870–1907'],['a1950','1950 aerial (east)'],['m1958','1958 map'],['a1969','1969 aerial (east)'],['a1976','1976 aerial'],['m1976','1976 map']],old={};
 let cur=null,mode='F',cx=.5;const op=map.getPane('old');
-for(const[k,n]of eras){old[k]=T(k,'old',k==='kings'?13:14);const b=document.createElement('button');b.textContent=n;b.dataset.k=k;b.onclick=()=>pick(k);$('years').append(b)}
-function pick(k){if(cur)map.removeLayer(old[cur]);cur=k;old[k].addTo(map);for(const b of $('years').children)b.setAttribute('aria-pressed',b.dataset.k===k);if(k==='kings')say('Hand-drawn map: places are often about 200 m off, sometimes 300 to 500 m.');$('l2').textContent=eras.find(e=>e[0]===k)[1]}
+for(const[k,n]of eras){old[k]=T(k,'old',k==='kings'||k==='parish'?13:14);const b=document.createElement('button');b.textContent=n;b.dataset.k=k;b.onclick=()=>pick(k);$('years').append(b)}
+function pick(k){if(cur)map.removeLayer(old[cur]);cur=k;old[k].addTo(map);for(const b of $('years').children)b.setAttribute('aria-pressed',b.dataset.k===k);if(k==='parish')say('Drawn by hand in 1750: places are often about 100 m off, sometimes 300 to 600 m.');if(k==='kings')say('Hand-drawn map: places are often about 200 m off, sometimes 300 to 500 m.');$('l2').textContent=eras.find(e=>e[0]===k)[1]}
 function clip(){const s=map.getSize();if(mode==='F'){op.style.mixBlendMode=map.hasLayer(base.lidar)?'multiply':'';op.style.clipPath='none';op.style.opacity=$('fade').value/100;$('cur').style.display='none';return}
  op.style.mixBlendMode='';op.style.opacity=1;const a=map.containerPointToLayerPoint([-400,-400]),b=map.containerPointToLayerPoint([s.x*cx,s.y+400]);
  op.style.clipPath=`polygon(${a.x}px ${a.y}px,${b.x}px ${a.y}px,${b.x}px ${b.y}px,${a.x}px ${b.y}px)`;$('cur').style.display='block';$('cur').style.left=cx*100+'%'}
@@ -62,6 +63,10 @@ map.on('locationfound',e=>{if(!on)return;if(!dot){ring=L.circle(e.latlng,{radius
  dot.setLatLng(e.latlng);ring.setLatLng(e.latlng).setRadius(e.accuracy);if(first){first=false;if(B.contains(e.latlng)){map.setView(e.latlng,16.5);say('You are here, within about '+Math.round(e.accuracy)+' m.')}else say('You are '+(map.distance(e.latlng,B.getCenter())/1000).toFixed(1)+' km from the middle of this demo area, so your dot is off the map.')}});
 map.on('locationerror',e=>{if(on){$('gps').click()}say('No position available here. Location needs a web address (https) and your permission.')});
 // optional start state, e.g. index.html#era=m1958&mode=C&remains=1&at=60.2185,24.813,15
-const q=new URLSearchParams(location.hash.slice(1));pick(old[q.get('era')]?q.get('era'):'senate');if(q.get('mode')==='C')setMode('C');if(base[q.get('base')])setBase(q.get('base'));if(q.get('remains'))$('rem').click();
+const q=new URLSearchParams(location.hash.slice(1));function covered(k){const c=COVER[k],p=map.project(map.getCenter(),c.z).divideBy(256),x=Math.floor(p.x),y=Math.floor(p.y),t=c.t[x+'/'+y];return !!t&&(t==='1'||t[Math.floor((p.y-y)*8)*8+Math.floor((p.x-x)*8)]==='1')}
+function check(){const n=$('nomap');if(covered(cur)){n.style.display='none';return}
+ const ok=eras.filter(e=>covered(e[0])).map(e=>e[1]);n.textContent=ok.length?'No '+eras.find(e=>e[0]===cur)[1].replace(' (east)','')+' for this spot. Try '+(ok.length>3?ok.slice(0,3).join(', ')+' or others':ok.join(' or '))+'.':'Outside the map area.';n.style.display='block'}
+map.on('moveend',check);const pick0=pick;pick=k=>{pick0(k);check()};for(const b of $('years').children)b.onclick=()=>pick(b.dataset.k);
+pick(old[q.get('era')]?q.get('era'):'senate');if(q.get('mode')==='C')setMode('C');if(base[q.get('base')])setBase(q.get('base'));if(q.get('remains'))$('rem').click();
 if(q.get('at')){const a=q.get('at').split(',').map(Number);if(a.length===3&&a.every(isFinite))map.setView([a[0],a[1]],a[2])}clip();
 </script></body></html>
