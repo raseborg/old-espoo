@@ -1,0 +1,20 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex"><title>Old Kårböle</title>
+<link rel="stylesheet" href="../lib/leaflet.css"><link rel="stylesheet" href="../app.css?v=5"><script src="../lib/leaflet.js"></script><script src="region.js?v=5"></script><script src="remains.js?v=5"></script><script src="kuvaus.js?v=5"></script><script src="coverage.js?v=5"></script>
+<style>@font-face{font-family:Ovp;font-weight:400;src:url(../fonts/overpass-latin-400-normal.woff2)}
+@font-face{font-family:Ovp;font-weight:700;src:url(../fonts/overpass-latin-700-normal.woff2)}
+body{--f:Ovp;--on:#2d6a45}
+#ring{position:absolute;z-index:800;border-radius:50%;pointer-events:none;border:5px solid #fff;box-shadow:0 2px 16px #0008,inset 0 0 10px #0004;transform:translate(-50%,-50%)}
+#bar{position:absolute;z-index:1000;left:12px;right:12px;bottom:calc(14px + env(safe-area-inset-bottom));display:grid;grid-template-columns:60px 1fr 60px;background:#fff;border-radius:34px;box-shadow:0 2px 16px #0005;height:68px;align-items:center}
+#bar>button{height:68px;border-radius:34px;display:grid;place-items:center}#nm{text-align:center;line-height:1.15;min-width:0}#nm strong{display:block;font-size:24px}#nm small{color:var(--mut);font-size:14px}
+#size{position:absolute;z-index:1000;left:50%;transform:translateX(-50%);bottom:calc(94px + env(safe-area-inset-bottom));display:flex;background:#fff;border-radius:24px;box-shadow:0 1px 8px #0005;padding:3px}#size button{min-height:42px;padding:0 16px;border-radius:21px;white-space:nowrap}#size [aria-pressed=true]{background:var(--on);color:#fff;font-weight:700}
+@media(min-width:760px){#bar{left:50%;right:auto;width:420px;transform:translateX(-50%)}}
+</style></head><body><div id="map"></div><div id="ring"></div>
+<div class="tools"><button data-gps data-i="gps" aria-label="Where am I?" aria-pressed="false"></button><button data-layers data-i="layers" aria-label="Map layers"></button><button data-remains data-i="house" aria-label="Show remains" aria-pressed="false"></button><button class="zoom" data-zoom="1" data-i="plus" aria-label="Zoom in"></button><button class="zoom" data-zoom="-1" data-i="minus" aria-label="Zoom out"></button></div>
+<div id="size"><button data-m="lens">Lens</button><button data-m="full">Whole map</button><button data-m="off">Today</button></div>
+<div id="bar"><button id="pv" data-i="prev" aria-label="Older map"></button><div id="nm" aria-live="polite"><strong></strong><small></small></div><button id="nx" data-i="next" aria-label="Newer map"></button></div>
+<script src="../app.js?v=5"></script><script>
+shell();let n=era0();function pick(i){n=(i+ERAS.length)%ERAS.length;const e=ERAS[n];S.a=e.k;$('nm').firstChild.textContent=e.y;$('nm').lastChild.textContent=e.d;if(NOTE[e.k])say(NOTE[e.k]);render();checkCover(e.k)}
+function mode(m){S.mode=m==='lens'?'lens':'full';S.g=m==='off'?0:1;for(const b of $('size').children)b.setAttribute('aria-pressed',b.dataset.m===m);render()}
+document.addEventListener('render',()=>{const r=$('ring'),o=lensAt(),d=lensR()*2;r.hidden=S.mode!=='lens';r.style.cssText=`left:${o.x}px;top:${o.y}px;width:${d+6}px;height:${d+6}px`});
+S.r=.41;for(const b of $('size').children)b.onclick=()=>mode(b.dataset.m);$('pv').onclick=()=>pick(n-1);$('nx').onclick=()=>pick(n+1);map.on('moveend',()=>checkCover(ERAS[n].k));start();mode('lens');pick(n);
+</script></body></html>

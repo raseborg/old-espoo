@@ -1,6 +1,6 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Old Espoo: old maps over today</title><meta name="robots" content="noindex">
-<link rel="stylesheet" href="lib/leaflet.css"><script src="lib/leaflet.js"></script><script src="remains.js?v=4"></script><script src="coverage.js?v=4"></script>
+<link rel="stylesheet" href="lib/leaflet.css"><script src="lib/leaflet.js"></script><script src="remains.js?v=5"></script><script src="kuvaus.js?v=5"></script><script src="coverage.js?v=5"></script>
 <style>
 *{box-sizing:border-box}html,body{margin:0;height:100%;font:15px/1.4 "Helvetica Neue",Arial,sans-serif;color:#1c2126}
 body{display:flex;flex-direction:column}#map{flex:1;min-height:0;background:#e9ebe8}
@@ -31,9 +31,9 @@ button[aria-pressed=true]{background:#1f3d4d;border-color:#1f3d4d;color:#fff}but
 const B=L.latLngBounds([60.13,24.53],[60.27,24.875]), $=i=>document.getElementById(i);
 const map=L.map('map',{minZoom:11,maxZoom:18,maxBounds:B.pad(.25),zoomControl:false,zoomSnap:.5}).setView([60.2185,24.803],15);
 L.control.zoom({position:'topright'}).addTo(map);L.control.scale({imperial:false,position:'topright'}).addTo(map);
-map.attributionControl.setPrefix('Version 4 · Leaflet').addAttribution('Maps and aerials: Cities of Espoo and Helsinki · Parish map 1750: F. J. Fonseen, National Archives of Finland / University of Jyväskylä, non-commercial use · King’s Map 1776–1805: Krigsarkivet, Stockholm, scan T. Meriluoto · Senate Atlas: National Archives of Finland, <a href="https://zenodo.org/records/8344160">J. Lampinen 2025</a> · Remains and LiDAR: Finnish Heritage Agency (modern data and Senate Atlas <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, adapted)');
+map.attributionControl.setPrefix('Version 5 · Leaflet').addAttribution('Maps and aerials: Cities of Espoo and Helsinki · Parish map 1750: F. J. Fonseen, National Archives of Finland / University of Jyväskylä, non-commercial use · King’s Map 1776–1805: Krigsarkivet, Stockholm, scan T. Meriluoto · Senate Atlas: National Archives of Finland, <a href="https://zenodo.org/records/8344160">J. Lampinen 2025</a>, bent to fit today’s roads © OpenStreetMap contributors · Remains and LiDAR: Finnish Heritage Agency (modern data and Senate Atlas <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, adapted)');
 for(const[n,z]of[['old',300],['area',420]]){map.createPane(n).style.zIndex=z}
-const T=(k,p,z=14)=>L.tileLayer('tiles/'+k+'/'+z+'/{x}/{y}.webp?v=4',{pane:p,minNativeZoom:z,maxNativeZoom:z,maxZoom:18,bounds:B.pad(.2),errorTileUrl:'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw=='});
+const T=(k,p,z=14)=>L.tileLayer('tiles/'+k+'/'+z+'/{x}/{y}.webp?v=5',{pane:p,minNativeZoom:z,maxNativeZoom:z,maxZoom:18,bounds:B.pad(.2),errorTileUrl:'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw=='});
 const base={today:T('today','tilePane'),a2024:T('a2024','tilePane'),lidar:T('lidar','tilePane',15)};base.today.addTo(map);
 const eras=[['parish','1750'],['kings','1776–1805'],['senate','1870–1907'],['a1950','1950 aerial (east)'],['m1958','1958 map'],['a1969','1969 aerial (east)'],['a1976','1976 aerial'],['m1976','1976 map']],old={};
 let cur=null,mode='F',cx=.5;const op=map.getPane('old');
@@ -55,7 +55,7 @@ const tr=s=>EN[s]||s.split(', ').map(w=>EN[w]||w).join(', '),esc=s=>s.replace(/[
 const col=p=>/kautinen/.test(p.d)?'#c98a1b':/puolustus/.test(p.t)?'#33475b':/asuin/.test(p.t)?'#a3341f':'#6d7f5c';
 const G=L.layerGroup();for(const a of REMAINS.areas)L.geoJSON(a.g,{pane:'area',interactive:false,style:{color:'#a3341f',weight:1.5,fillOpacity:.12}}).addTo(G);
 for(const p of REMAINS.points){const k=p.k==='building'?'Protected building':p.t?tr(p.t):'Heritage site';
- L.circleMarker([p.y,p.x],{radius:7,color:'#fff',weight:2,fillColor:col(p),fillOpacity:1}).bindPopup(`<b>${esc(p.n)}</b><br>${esc(k)}${p.a&&p.a!=='ei määritelty'?' ('+esc(p.a)+')':''}${p.d?'<br>'+esc(tr(p.d)):''}${/^https?:/.test(p.u)?`<br><a href="${esc(p.u)}" target="_blank" rel="noopener">Heritage register entry (Finnish)</a>`:''}`).addTo(G)}
+ L.circleMarker([p.y,p.x],{radius:7,color:'#fff',weight:2,fillColor:col(p),fillOpacity:1}).bindPopup(`<b>${esc(p.n)}</b><br>${esc(k)}${p.a&&p.a!=='ei määritelty'?' ('+esc(p.a)+')':''}${p.d?'<br>'+esc(tr(p.d)):''}${(k=>k.k?`<div lang="fi" style="margin:8px 0;max-height:38vh;overflow:auto">${esc(k.k).replace(/\n+/g,'<br><br>')}</div>`:'')(KUVAUS[p.u.split('id=').pop()]||{})}${/^https?:/.test(p.u)?`<br><a href="${esc(p.u)}" target="_blank" rel="noopener">Heritage register entry (Finnish)</a>`:''}`).addTo(G)}
 $('rem').onclick=()=>{const on=!map.hasLayer(G);on?G.addTo(map):map.removeLayer(G);$('rem').setAttribute('aria-pressed',on);$('key').hidden=!on;map.invalidateSize()};
 let mt;var say=t=>{$('msg').textContent=t;$('msg').style.display='block';clearTimeout(mt);mt=setTimeout(()=>$('msg').style.display='none',6000)};
 let dot,ring,on=false,first;$('gps').onclick=()=>{on=!on;$('gps').setAttribute('aria-pressed',on);if(on){first=true;say('Looking for your position…');map.locate({watch:true,enableHighAccuracy:true,maximumAge:3000})}else{map.stopLocate();dot&&dot.remove();ring&&ring.remove();dot=ring=null}};
