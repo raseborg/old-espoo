@@ -27,17 +27,17 @@ button[aria-pressed=true]{background:#1f3d4d;border-color:#1f3d4d;color:#fff}but
   <span class="lab key" id="key" hidden><i style="background:#a3341f"></i>dwelling<i style="background:#33475b"></i>fortification<i style="background:#c98a1b"></i>prehistoric<i style="background:#6d7f5c"></i>other</span></div>
 </div>
 <script>
-const B=L.latLngBounds([60.168,24.685],[60.236,24.875]), $=i=>document.getElementById(i);
-const map=L.map('map',{minZoom:12,maxZoom:18,maxBounds:B.pad(.35),zoomControl:false,zoomSnap:.5}).setView([60.2185,24.803],15);
+const B=L.latLngBounds([60.13,24.53],[60.27,24.875]), $=i=>document.getElementById(i);
+const map=L.map('map',{minZoom:11,maxZoom:18,maxBounds:B.pad(.25),zoomControl:false,zoomSnap:.5}).setView([60.2185,24.803],15);
 L.control.zoom({position:'topright'}).addTo(map);L.control.scale({imperial:false,position:'topright'}).addTo(map);
-map.attributionControl.setPrefix('Leaflet').addAttribution('Maps and aerials: Cities of Espoo and Helsinki · Senate Atlas: National Archives of Finland, <a href="https://zenodo.org/records/8344160">J. Lampinen 2025</a> · Remains and LiDAR: Finnish Heritage Agency (all <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, adapted)');
+map.attributionControl.setPrefix('Leaflet').addAttribution('Maps and aerials: Cities of Espoo and Helsinki · King’s Map 1776–1805: Krigsarkivet, Stockholm, scan T. Meriluoto · Senate Atlas: National Archives of Finland, <a href="https://zenodo.org/records/8344160">J. Lampinen 2025</a> · Remains and LiDAR: Finnish Heritage Agency (modern data and Senate Atlas <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, adapted)');
 for(const[n,z]of[['old',300],['area',420]]){map.createPane(n).style.zIndex=z}
 const T=(k,p,z=14)=>L.tileLayer('tiles/'+k+'/'+z+'/{x}/{y}.webp',{pane:p,minNativeZoom:z,maxNativeZoom:z,maxZoom:18,bounds:B.pad(.2),errorTileUrl:'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw=='});
 const base={today:T('today','tilePane'),a2024:T('a2024','tilePane'),lidar:T('lidar','tilePane',15)};base.today.addTo(map);
-const eras=[['senate','1870–1907'],['a1950','1950 aerial'],['m1958','1958 map'],['a1969','1969 aerial'],['a1976','1976 aerial'],['m1976','1976 map']],old={};
+const eras=[['kings','1776–1805'],['senate','1870–1907'],['a1950','1950 aerial'],['m1958','1958 map'],['a1969','1969 aerial'],['a1976','1976 aerial'],['m1976','1976 map']],old={};
 let cur=null,mode='F',cx=.5;const op=map.getPane('old');
-for(const[k,n]of eras){old[k]=T(k,'old');const b=document.createElement('button');b.textContent=n;b.dataset.k=k;b.onclick=()=>pick(k);$('years').append(b)}
-function pick(k){if(cur)map.removeLayer(old[cur]);cur=k;old[k].addTo(map);for(const b of $('years').children)b.setAttribute('aria-pressed',b.dataset.k===k);$('l2').textContent=eras.find(e=>e[0]===k)[1]}
+for(const[k,n]of eras){old[k]=T(k,'old',k==='kings'?13:14);const b=document.createElement('button');b.textContent=n;b.dataset.k=k;b.onclick=()=>pick(k);$('years').append(b)}
+function pick(k){if(cur)map.removeLayer(old[cur]);cur=k;old[k].addTo(map);for(const b of $('years').children)b.setAttribute('aria-pressed',b.dataset.k===k);if(k==='kings')say('Hand-drawn map: places are often about 200 m off, sometimes 300 to 500 m.');$('l2').textContent=eras.find(e=>e[0]===k)[1]}
 function clip(){const s=map.getSize();if(mode==='F'){op.style.mixBlendMode=map.hasLayer(base.lidar)?'multiply':'';op.style.clipPath='none';op.style.opacity=$('fade').value/100;$('cur').style.display='none';return}
  op.style.mixBlendMode='';op.style.opacity=1;const a=map.containerPointToLayerPoint([-400,-400]),b=map.containerPointToLayerPoint([s.x*cx,s.y+400]);
  op.style.clipPath=`polygon(${a.x}px ${a.y}px,${b.x}px ${a.y}px,${b.x}px ${b.y}px,${a.x}px ${b.y}px)`;$('cur').style.display='block';$('cur').style.left=cx*100+'%'}
@@ -56,7 +56,7 @@ const G=L.layerGroup();for(const a of REMAINS.areas)L.geoJSON(a.g,{pane:'area',i
 for(const p of REMAINS.points){const k=p.k==='building'?'Protected building':p.t?tr(p.t):'Heritage site';
  L.circleMarker([p.y,p.x],{radius:7,color:'#fff',weight:2,fillColor:col(p),fillOpacity:1}).bindPopup(`<b>${esc(p.n)}</b><br>${esc(k)}${p.a&&p.a!=='ei määritelty'?' ('+esc(p.a)+')':''}${p.d?'<br>'+esc(tr(p.d)):''}${/^https?:/.test(p.u)?`<br><a href="${esc(p.u)}" target="_blank" rel="noopener">Heritage register entry (Finnish)</a>`:''}`).addTo(G)}
 $('rem').onclick=()=>{const on=!map.hasLayer(G);on?G.addTo(map):map.removeLayer(G);$('rem').setAttribute('aria-pressed',on);$('key').hidden=!on;map.invalidateSize()};
-let mt;const say=t=>{$('msg').textContent=t;$('msg').style.display='block';clearTimeout(mt);mt=setTimeout(()=>$('msg').style.display='none',6000)};
+let mt;var say=t=>{$('msg').textContent=t;$('msg').style.display='block';clearTimeout(mt);mt=setTimeout(()=>$('msg').style.display='none',6000)};
 let dot,ring,on=false,first;$('gps').onclick=()=>{on=!on;$('gps').setAttribute('aria-pressed',on);if(on){first=true;say('Looking for your position…');map.locate({watch:true,enableHighAccuracy:true,maximumAge:3000})}else{map.stopLocate();dot&&dot.remove();ring&&ring.remove();dot=ring=null}};
 map.on('locationfound',e=>{if(!on)return;if(!dot){ring=L.circle(e.latlng,{radius:e.accuracy,color:'#1467b3',weight:1,fillOpacity:.1,interactive:false}).addTo(map);dot=L.circleMarker(e.latlng,{radius:8,color:'#fff',weight:3,fillColor:'#1467b3',fillOpacity:1}).addTo(map)}
  dot.setLatLng(e.latlng);ring.setLatLng(e.latlng).setRadius(e.accuracy);if(first){first=false;if(B.contains(e.latlng)){map.setView(e.latlng,16.5);say('You are here, within about '+Math.round(e.accuracy)+' m.')}else say('You are '+(map.distance(e.latlng,B.getCenter())/1000).toFixed(1)+' km from the middle of this demo area, so your dot is off the map.')}});
