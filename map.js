@@ -1,6 +1,6 @@
 // Vanha Uusimaa: one map for the whole province. Most layers are loaded live from their owners' open map services;
 // only the maps we have fitted ourselves are bundled as tiles.
-const $=i=>document.getElementById(i),V='10',RM=20037508.342789244;
+const $=i=>document.getElementById(i),V='12',RM=20037508.342789244;
 const REG={src:SRC.uusimaa,title:{fi:'Vanha Uusimaa',sv:'Gamla Nyland',en:'Old Uusimaa'},note:{parish:'n_parish',kings:'n_king2',p1749:'n_p1749'}};
 const URLS={pai:'https://paituli.csc.fi/geoserver/paituli/wms',hel:'https://kartta.hel.fi/ws/geoserver/avoindata/wms',esp:'https://kartat.espoo.fi/teklaogcweb/wms.ashx',van:'https://gis.vantaa.fi/geoserver/wms',mus:'https://geoserver.museovirasto.fi/geoserver/wms'};
 const PRE={pai:'paituli:',hel:'avoindata:',van:'historia:',esp:'',mus:'lidar:'};
@@ -15,7 +15,7 @@ E('h1820','1820','plan',['h1820'],[hel('Asemakaavakartta_1820')]),
 E('h1838','1838','plan',['h1838'],[hel('Asemakaavakartta_1838')]),
 E('yl','1863–79','general',['general'],[pai('yleiskartta_400k_1863-1879',0,8)]),
 E('h1878','1878','plan',['h1878'],[hel('Asemakaavakartta_1878')]),
-E('senate','1870–1907','senate',['senate'],[hel('Senaatinkartta_1870',{k:1,w:1}),['tiles','senate13',{z:13,c:'b_sen13'}],['karbole/tiles','senate',{z:14,c:'b_senK'}],['tiles','senate',{z:14,c:'b_senE'}]]),
+E('senate','1870–1907','senate',['senate'],[['tiles','senate13',{z:13,c:'b_sen13'}],hel('Senaatinkartta_1870',{k:1,w:1}),['karbole/tiles','senate',{z:14,c:'b_senK'}],['tiles','senate',{z:14,c:'b_senE'}]]),
 E('r42','1870–1944','russian',['r42'],[pai('ven_topo_42k_1870_1944','r42')],{sheets:'r42'}),
 E('h1900','1900','city',['h1900'],[hel('Plan_af_Helsingfors_1900')]),
 E('h1909','1909','city',['h1909'],[hel('Kartta_Helsingin_kaupungista_ja_sen_alueista_1909')]),
