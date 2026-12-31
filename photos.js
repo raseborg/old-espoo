@@ -19,6 +19,6 @@ function full(r){const f=$('full'),i=f.querySelector('img');f.classList.remove('
 $('full').querySelector('button').onclick=()=>$('full').hidden=true;$('full').querySelector('img').onclick=()=>{const f=$('full');f.classList.toggle('zoom');if(f.classList.contains('zoom')){f.scrollLeft=(f.scrollWidth-f.clientWidth)/2;f.scrollTop=(f.scrollHeight-f.clientHeight)/2}};
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('full').hidden)$('full').hidden=true;else hide()}});
 $('photo').querySelector('.x').onclick=hide;const c0=closeSite,o0=openSite;closeSite=function(){c0();hide()};openSite=function(...a){hide();o0(...a)};
-for(const b of document.querySelectorAll('[data-photos]'))b.onclick=()=>toggle(!on);
+for(const b of document.querySelectorAll('[data-photos]'))b.onclick=()=>{if(!on)$('lay').hidden=true;toggle(!on)};
 map.on('zoomend',()=>{if(on&&D)for(const r of D)paint(r,r===cur)});map.on('locationfound',e=>me=e.latlng);document.addEventListener('lang',()=>{if(cur)fill(cur)});
 if(Q.get('photos')||Q.get('photo'))toggle(true).then(()=>{const r=Q.get('photo')&&D&&D.find(r=>r[5].includes(Q.get('photo')));if(r){map.setView([r[0],r[1]],Math.max(16,map.getZoom()),{animate:false});open_(r)}})}
