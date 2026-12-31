@@ -1,6 +1,6 @@
 // Vanha Uusimaa: one map for the whole province. Most layers are loaded live from their owners' open map services;
 // only the maps we have fitted ourselves are bundled as tiles.
-const $=i=>document.getElementById(i),V='14',RM=20037508.342789244;
+const $=i=>document.getElementById(i),V='15',RM=20037508.342789244;
 const REG={src:SRC.uusimaa,title:{fi:'Vanha Uusimaa',sv:'Gamla Nyland',en:'Old Uusimaa'},note:{parish:'n_parish',kings:'n_king2',p1749:'n_p1749'}};
 const URLS={pai:'https://paituli.csc.fi/geoserver/paituli/wms',hel:'https://kartta.hel.fi/ws/geoserver/avoindata/wms',esp:'https://kartat.espoo.fi/teklaogcweb/wms.ashx',van:'https://gis.vantaa.fi/geoserver/wms',mus:'https://geoserver.museovirasto.fi/geoserver/wms'};
 const PRE={pai:'paituli:',hel:'avoindata:',van:'historia:',esp:'',mus:'lidar:'};
