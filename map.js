@@ -1,11 +1,14 @@
 // Vanha Uusimaa: one map for the whole province. Most layers are loaded live from their owners' open map services;
 // only the maps we have fitted ourselves are bundled as tiles.
-const $=i=>document.getElementById(i),V='17',RM=20037508.342789244;
+const $=i=>document.getElementById(i),V='18',RM=20037508.342789244;
 const REG={src:SRC.uusimaa,title:{fi:'Vanha Uusimaa',sv:'Gamla Nyland',en:'Old Uusimaa'},note:{parish:'n_parish',kings:'n_king2',p1749:'n_p1749'}};
 const URLS={pai:'https://paituli.csc.fi/geoserver/paituli/wms',hel:'https://kartta.hel.fi/ws/geoserver/avoindata/wms',esp:'https://kartat.espoo.fi/teklaogcweb/wms.ashx',van:'https://gis.vantaa.fi/geoserver/wms',mus:'https://geoserver.museovirasto.fi/geoserver/wms'};
+// 256 colours look the same on these (compared side by side) and the files are about a third of the size. Not on peruskartta_25k: its greens turn grey.
+const P8=new Set(['Opaskartta_PKS','Senaatinkartta_1870','mml_topo_50k_2005-2020','mml_yleiskartta_500k_1996']);
 const PRE={pai:'paituli:',hel:'avoindata:',van:'historia:',esp:'',mus:'lidar:'};
-// source: [service, layer, {opt}] ; opt.k black = no data, opt.w white = no data, opt.g refresh colours, opt.min first zoom, opt.c coverage key (default layer name)
-const pai=(l,c,min=11)=>['pai','mml_'+l,{c:c||'mml_'+l,min}],hel=(l,o={})=>['hel',l,o],van=(l,o={})=>['van',l,o],esp=(l,o={})=>['esp',l,o],K={k:1};
+// source: [service, layer, {opt}] ; opt.k black = no data, opt.w white = no data, opt.g refresh colours, opt.min first zoom, opt.c coverage key (default layer name), opt.far only when zoomed out (below 11), opt.u [key,from zoom] of maps above that hide this one completely: not loaded there
+const pai=(l,c,min=11,u)=>['pai','mml_'+l,{c:c||'mml_'+l,min,u}],hel=(l,o={})=>['hel',l,o],van=(l,o={})=>['van',l,o],esp=(l,o={})=>['esp',l,o],K={k:1};
+const UK=[['f_senK',8],['f_senE',8]];
 const E=(k,y,kind,st,src,o={})=>({k,y0:y,st,src,sheets:o.sheets,get d(){return t(kind)},get y(){return o.sheets?sheetYears(o.sheets)||y:y}});
 const ERAS=[
 E('p1749','1749','parish',['parish1749'],[hel('Pitajakuvauskartta_1749',{w:1})]),
@@ -15,7 +18,7 @@ E('h1820','1820','plan',['h1820'],[hel('Asemakaavakartta_1820')]),
 E('h1838','1838','plan',['h1838'],[hel('Asemakaavakartta_1838')]),
 E('yl','1863–79','general',['general'],[pai('yleiskartta_400k_1863-1879',0,8)]),
 E('h1878','1878','plan',['h1878'],[hel('Asemakaavakartta_1878')]),
-E('senate','1870–1907','senate',['senate'],[['tiles','senate13',{z:13,c:'b_sen13'}],hel('Senaatinkartta_1870',{k:1,w:1}),['karbole/tiles','senate',{z:14,c:'b_senK'}],['tiles','senate',{z:14,c:'b_senE'}]]),
+E('senate','1870–1907','senate',['senate'],[['tiles','senate13',{z:13,c:'b_sen13',u:UK}],hel('Senaatinkartta_1870',{k:1,w:1,u:UK}),['karbole/tiles','senate',{z:14,c:'b_senK',u:[['f_senE',8]]}],['tiles','senate',{z:14,c:'b_senE'}]]),
 E('r42','1870–1944','russian',['r42'],[pai('ven_topo_42k_1870_1944','r42')],{sheets:'r42'}),
 E('h1900','1900','city',['h1900'],[hel('Plan_af_Helsingfors_1900')]),
 E('h1909','1909','city',['h1909'],[hel('Kartta_Helsingin_kaupungista_ja_sen_alueista_1909')]),
@@ -39,24 +42,28 @@ E('m1976','1976','guide',['guide76'],[esp('Opaskartta_1976')]),
 E('p70','1970–79','basic',['per2'],[pai('topo_20k_1970-1979','p70')],{sheets:'p70'}),
 E('a1988','1988','aerial',['airM',1988],[hel('Ortoilmakuva_1988',K)]),
 E('p80','1980–97','basic',['per2'],[pai('topo_20k_1980-1997','p80')],{sheets:'p80'})];
-const BASES={today:[pai('yleiskartta_500k_1996','-',8),pai('topo_50k_2005-2020','-',11),pai('peruskartta_25k_2018-2020','-',15),hel('Opaskartta_PKS',{min:11})],
+const BASES={today:[['pai','mml_yleiskartta_500k_1996',{c:'-',min:8,far:1}],pai('yleiskartta_500k_1996','-',11,[['f_50',11],['f_opas',11]]),pai('topo_50k_2005-2020','-',11,[['f_25',15],['f_opas',11]]),pai('peruskartta_25k_2018-2020','p25',14.5,[['f_opas',11]]),hel('Opaskartta_PKS',{min:11})],
  aerial:[van('orto_2023',K),esp('Ortokartta_2024'),hel('Ortoilmakuva_2024_30cm',K)],lidar:[['mus','Lidar',{c:'-',min:11}]]};
 // where layers have a map: z15 cells
 const CC_={};function cov(k){if(CC_[k])return CC_[k];const r=COV[k];if(!r)return CC_[k]={n:1};const[x,y,w,s]=r,b=[];let v=0;for(const q of s.split(',')){for(let i=parseInt(q,36);i>0;i--)b.push(v);v^=1}return CC_[k]={x,y,w,h:Math.ceil(b.length/w),b}}
 const key=s=>s[2].c||s[1];
 function has(k,x,y){if(k==='-')return true;const c=cov(k);if(c.n)return false;x-=c.x;y-=c.y;return x>=0&&y>=0&&x<c.w&&y<c.h&&c.b[y*c.w+x]===1}
 function hasBox(k,x0,y0,x1,y1){if(k==='-')return true;const c=cov(k);if(c.n)return false;for(let y=Math.max(c.y,Math.floor(y0));y<Math.min(c.y+c.h,y1);y++)for(let x=Math.max(c.x,Math.floor(x0));x<Math.min(c.x+c.w,x1);x++)if(c.b[(y-c.y)*c.w+x-c.x])return true;return false}
+// is anything of this layer visible in the box (z15 cells) at zoom z, or is it empty or hidden all over?
+function seen(k,u,z,x0,y0,x1,y1){if(!hasBox(k,x0,y0,x1,y1))return false;const us=(u||[]).filter(q=>z>=q[1]);if(!us.length)return true;for(let y=Math.floor(y0);y<y1;y++)for(let x=Math.floor(x0);x<x1;x++)if(has(k,x,y)&&!us.some(q=>has(q[0],x,y)))return true;return false}
 const cell=ll=>map.project(ll,15).divideBy(256);
 function covered(k,ll=map.getCenter()){const e=ERAS.find(e=>e.k===k),p=cell(ll);return e.src.some(s=>has(key(s),Math.floor(p.x),Math.floor(p.y)))}
 function sheetYears(k){const p=cell(map.getCenter());let a=9999,b=0;for(const s of SHEETS[k]||[])if(p.x>=s[0]&&p.x<s[2]&&p.y>=s[1]&&p.y<s[3]){a=Math.min(a,s[4]);b=Math.max(b,s[5])}return b?(a===b?''+a:a+'–'+(Math.floor(a/100)===Math.floor(b/100)?(''+b).slice(2):b)):''}
 const map=L.map('map',{minZoom:8,maxZoom:18,maxBounds:[[59.4,22.0],[61.3,27.6]],zoomControl:false,zoomSnap:.5,attributionControl:false,preferCanvas:true}).setView([60.21,24.85],11);
 for(const[n,z]of[['o1',300],['o2',310],['area',420],['dots',430]])map.createPane(n).style.zIndex=z;
 // live map service tiles, 512 px, cleaned of "no data" and skipped where the source has no map
-const Live=L.GridLayer.extend({options:{tileSize:512,maxNativeZoom:17,maxZoom:18,updateWhenZooming:false,keepBuffer:1},initialize(s,p){this.s=s;L.setOptions(this,{pane:p,minZoom:s[2].min||11})},
+const Live=L.GridLayer.extend({options:{tileSize:512,maxNativeZoom:17,maxZoom:18,updateWhenZooming:false,keepBuffer:1},initialize(s,p){this.s=s;L.setOptions(this,{pane:p,minZoom:s[2].min||11,...(s[2].far?{maxZoom:10.99}:{})})},
+ // As in Leaflet 1.9.4, except that the limits look at the real zoom. Leaflet looks at the rounded one (10.5 -> 11) and then fetches tiles it does not show.
+ _setView(c,z,noPrune,noUpdate){const o=this.options,n=z<o.minZoom||z>o.maxZoom?undefined:this._clampZoom(Math.round(z));if(!noUpdate||o.updateWhenZooming&&n!==this._tileZoom){this._tileZoom=n;if(this._abortLoading)this._abortLoading();this._updateLevels();this._resetGrid();if(n!==undefined)this._update(c);if(!noPrune)this._pruneTiles();this._noPrune=!!noPrune}this._setZoomTransforms(c,z)},
  createTile(c,done){const T=document.createElement('canvas'),[sv,l,o]=this.s,n=2**(c.z-1),m=2*RM/n,f=2**15/n;
-  if(!hasBox(o.c||l,c.x*f,c.y*f,(c.x+1)*f,(c.y+1)*f)){setTimeout(()=>done(null,T),0);return T}
-  const W=devicePixelRatio>1.2||c.z<=(o.min||11)?1024:512,b=[-RM+c.x*m,RM-(c.y+1)*m,-RM+(c.x+1)*m,RM-c.y*m],im=new Image;im.crossOrigin='anonymous';
-  const u=`${URLS[sv]}?SERVICE=WMS&VERSION=1.1.1&REQUEST=GetMap&LAYERS=${PRE[sv]+l}&STYLES=&SRS=EPSG:3857&BBOX=${b}&WIDTH=${W}&HEIGHT=${W}&FORMAT=${sv==='esp'?'image/png':'image/vnd.jpeg-png'}&TRANSPARENT=TRUE`;let tries=0;
+  if(!seen(o.c||l,o.u,c.z,c.x*f,c.y*f,(c.x+1)*f,(c.y+1)*f)){setTimeout(()=>done(null,T),0);return T}
+  const W=devicePixelRatio>1.2||c.z<=Math.ceil(o.min||11)?1024:512,b=[-RM+c.x*m,RM-(c.y+1)*m,-RM+(c.x+1)*m,RM-c.y*m],im=new Image;im.crossOrigin='anonymous';
+  const u=`${URLS[sv]}?SERVICE=WMS&VERSION=1.1.1&REQUEST=GetMap&LAYERS=${PRE[sv]+l}&STYLES=&SRS=EPSG:3857&BBOX=${b}&WIDTH=${W}&HEIGHT=${W}&FORMAT=${sv==='esp'?'image/png':P8.has(l)?'image/vnd.jpeg-png8':'image/vnd.jpeg-png'}&TRANSPARENT=TRUE`;let tries=0;
   im.onload=()=>{T.width=T.height=W;const x=T.getContext('2d',{willReadFrequently:!!(o.k||o.w||o.g)});x.drawImage(im,0,0);
    if(sv==='esp')maskCells(x,W,o.c||l,c,f);if(o.k||o.w||o.g)try{clean(x,W,o)}catch(e){}done(null,T)};
   im.onerror=()=>{if(tries++<1)setTimeout(()=>im.src=u+'&r=1',900);else done(new Error('x'),T)};im.src=u;return T}});
@@ -68,8 +75,9 @@ function clean(x,W,o){const d=x.getImageData(0,0,W,W),p=d.data,B=8,n=W/B;
  if(o.g)for(let q=0;q<p.length;q+=4){const l=(p[q]+p[q+1]+p[q+2])/3,h=(v,m)=>Math.pow(Math.min(1,Math.max(0,((v-l)*1.22+l-22)/200)),.92)*m;p[q]=h(p[q],255);p[q+1]=h(p[q+1],253);p[q+2]=h(p[q+2],246)}
  x.putImageData(d,0,0)}
 const NIX='data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==';
-const Tiles=L.TileLayer.extend({createTile(c,done){const f=2**(15-c.z);if(!hasBox(this.options.ck,c.x*f,c.y*f,(c.x+1)*f,(c.y+1)*f)){const i=document.createElement('img');i.alt='';i.src=NIX;setTimeout(()=>done(null,i),0);return i}return L.TileLayer.prototype.createTile.call(this,c,done)}});
-function make(s,p){if(URLS[s[0]])return[new Live(s,p)];const z=s[2].z,o={pane:p,ck:key(s),errorTileUrl:NIX};return[new Tiles(`${s[0]}/${s[1]}/11/{x}/{y}.webp?v=${V}`,{...o,minZoom:8,maxZoom:12,minNativeZoom:11,maxNativeZoom:11}),new Tiles(`${s[0]}/${s[1]}/${z}/{x}/{y}.webp?v=${V}`,{...o,minZoom:13,maxZoom:18,minNativeZoom:z,maxNativeZoom:z})]}
+const Tiles=L.TileLayer.extend({createTile(c,done){const f=2**(15-c.z);if(!seen(this.options.ck,this.options.u,c.z,c.x*f,c.y*f,(c.x+1)*f,(c.y+1)*f)){const i=document.createElement('img');i.alt='';i.src=NIX;setTimeout(()=>done(null,i),0);return i}return L.TileLayer.prototype.createTile.call(this,c,done)}});
+// Zoom has half steps and Leaflet rounds them up when it picks tiles (12.5 -> 13), so every range starts half a step early; otherwise nothing shows at 12.5.
+function make(s,p){if(URLS[s[0]])return[new Live(s,p)];const z=s[2].z,o={pane:p,ck:key(s),u:s[2].u,errorTileUrl:NIX};const far=(n,a,b)=>new Tiles(`${s[0]}/${s[1]}/${n}/{x}/{y}.webp?v=${V}`,{...o,minZoom:a-.5,maxZoom:b+.49,minNativeZoom:n,maxNativeZoom:n});return[far(9,8,10),far(10,11,11),far(11,12,12),far(z,13,18)]}
 const group=(src,p)=>{const g=L.layerGroup();src.forEach((s,i)=>make(s,p).forEach(l=>{l.setZIndex(i+1);g.addLayer(l)}));return g};
 const S={a:null,b:null,t:0,g:1,base:'today'},lay={o1:null,o2:null},cache={};
 function put(p,k){if(lay[p]===k)return;if(lay[p])map.removeLayer(cache[p+lay[p]]);lay[p]=k;if(k)(cache[p+k]=cache[p+k]||group(ERAS.find(e=>e.k===k).src,p)).addTo(map)}
@@ -79,7 +87,7 @@ const bases={};function setBase(k){if(bases[S.base])map.removeLayer(bases[S.base
  map.getPane('tilePane').style.filter=k==='lidar'?'brightness(1.45) contrast(1.35)':'';for(const b of document.querySelectorAll('[data-base]'))b.setAttribute('aria-pressed',b.dataset.base===k);render()}
 let mt;function say(x,ms=5000){$('msg').textContent=x;$('msg').hidden=false;clearTimeout(mt);mt=setTimeout(()=>$('msg').hidden=true,ms)}
 const minZ=e=>Math.min(...e.src.map(s=>URLS[s[0]]?s[2].min||11:8));
-function checkCover(k){const n=$('nomap'),e=ERAS.find(e=>e.k===k);if(covered(k)){n.hidden=map.getZoom()>=minZ(e)-.5;if(!n.hidden)n.textContent=t('zoomin');return}
+function checkCover(k){const n=$('nomap'),e=ERAS.find(e=>e.k===k);if(covered(k)){n.hidden=map.getZoom()>=minZ(e);if(!n.hidden)n.textContent=t('zoomin');return}
  const at=ERAS.indexOf(e),ok=ERAS.map((x,i)=>[Math.abs(i-at),x,i]).filter(q=>covered(q[1].k)).sort((a,b)=>a[0]-b[0]).slice(0,3).sort((a,b)=>a[2]-b[2]).map(q=>q[1].y);n.textContent=ok.length?t('nocover',e.d,e.y,[...new Set(ok)].join(', ')):t('outside');n.hidden=false}
 const note=k=>REG.note[k]&&t(REG.note[k]);
 // registered sites
